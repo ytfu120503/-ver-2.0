@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>血脂計畫患者追蹤名單</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; line-height: 1.5; padding: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        label { font-weight: bold; display: block; margin-bottom: 5px; }
+        select, textarea, button { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 15px; box-sizing: border-box; }
+        textarea { height: 100px; resize: vertical; }
+        button { background-color: #3498db; color: white; border: none; cursor: pointer; margin-top: 10px; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+        
+        /* 輸出區域樣式 */
+        .output-area { margin-top: 25px; padding: 20px; border: 1px solid #eee; display: none; }
+        .greeting { font-size: 1.1em; margin-bottom: 15px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f8f9fa; }
+
+        /* 藥物表格字體縮小 */
+        .drug-table { font-size: 12px; } 
+        .drug-table th, .drug-table td { padding: 4px 6px; }
+        
+        .high-intensity { color: #d35400; font-weight: bold; background-color: #fff5f0; }
+        .mod-intensity { color: #27ae60; }
+
+        @media print {
+            .no-print { display: none; }
+            .container { box-shadow: none; border: none; width: 100%; padding: 0; }
+            .output-area { display: block !important; border: none; }
+            body { background: white; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="no-print">
+        <h2>血脂計畫患者追蹤名單</h2>
+        <div class="input-group">
+            <label>醫師姓名：</label>
+            <select id="doctorSelect">
+                <option value="黃耀樟">黃耀樟</option>
+                <option value="黃崇誠">黃崇誠</option>
+                <option value="陳立威">陳立威</option>
+                <option value="張修誌">張修誌</option>
+                <option value="郭鈞育">郭鈞育</option>
+                <option value="傅苡倉">傅苡倉</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>貼上病人資料 (病歷號 姓名 回診日)：</label>
+            <textarea id="patientData" placeholder="12345678 王小明 2026/03/15"></textarea>
+        </div>
+        <button onclick="generate()">生成追蹤名單</button>
+    </div>
+
+    <div id="outputArea" class="output-area">
+        <div class="greeting">
+            <strong id="displayDoc"></strong> 醫師 您有下列患者於門診需要追蹤出院後LDL,請於本次門診協助開立並請患者於一周內追蹤抽血,感謝協助!
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>患者病歷號</th>
+                    <th>姓名</th>
+                    <th>回診日期</th>
+                </tr>
+            </thead>
+            <tbody id="pTableBody"></tbody>
+        </table>
+
+        <p style="font-weight: bold; margin-bottom: 5px; color: #7f8c8d;">附錄：院內statin處方</p>
+        <table class="drug-table">
+            <thead>
+                <tr>
+                    <th>商品名</th>
+                    <th>成分名稱</th>
+                    <th>劑量</th>
+                    <th>類別</th>
+                    <th>Intensity</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="high-intensity"><td>Rozinin tab 20mg</td><td>Rosuvastatin calcium</td><td>20 mg</td><td>單方 statin</td><td>High</td></tr>
+                <tr class="mod-intensity"><td>4mg Pitarty F.C. tab</td><td>Pitavastatin calcium</td><td>4 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Anxolightor tab 20mg</td><td>Atorvastatin</td><td>20 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Atorcal tab 10mg</td><td>Atorvastatin</td><td>10 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Crestor tab 10mg</td><td>Rosuvastatin</td><td>10 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Fluvastatin XL 80mg</td><td>Fluvastatin</td><td>80 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Pratin tab 40mg</td><td>Pravastatin sodium</td><td>40 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Rosulator tab 10mg</td><td>Rosuvastatin</td><td>10 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr class="mod-intensity"><td>Roty tab 5mg</td><td>Rosuvastatin calcium</td><td>5 mg</td><td>單方 statin</td><td>Moderate</td></tr>
+                <tr><td>Cretrol tab 10/10mg</td><td>Ezetimibe / Rosuvastatin</td><td>10 / 10 mg</td><td>複方</td><td>-</td></tr>
+                <tr><td>Agitin tab 10/20mg</td><td>Ezetimibe / Simvastatin</td><td>10 / 20 mg</td><td>複方</td><td>-</td></tr>
+                <tr><td>Vytorin tab 10/20mg</td><td>Ezetimibe / Simvastatin</td><td>10 / 20 mg</td><td>複方</td><td>-</td></tr>
+                <tr><td>Pravafen cap 40/160mg</td><td>Pravastatin / Fenofibrate</td><td>40 / 160 mg</td><td>複方</td><td>-</td></tr>
+                <tr><td>Linicor F.C.T. 500/20mg</td><td>Lovastatin / Niacin</td><td>20 / 500 mg</td><td>複方</td><td>-</td></tr>
+            </tbody>
+        </table>
+        
+        <button class="no-print" onclick="window.print()" style="background-color: #27ae60;">列印名單</button>
+    </div>
+</div>
+
+<script>
+    function generate() {
+        const doc = document.getElementById('doctorSelect').value;
+        const data = document.getElementById('patientData').value.trim();
+        const tbody = document.getElementById('pTableBody');
+        
+        if(!data) { alert('請輸入病人資料'); return; }
+
+        tbody.innerHTML = '';
+        document.getElementById('displayDoc').innerText = doc;
+
+        data.split('\n').forEach(line => {
+            const parts = line.trim().split(/\s+/);
+            if(parts.length >= 2) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${parts[0]}</td><td>${parts[1]}</td><td>${parts[2] || ''}</td>`;
+                tbody.appendChild(tr);
+            }
+        });
+
+        document.getElementById('outputArea').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
